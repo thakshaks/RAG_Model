@@ -82,22 +82,32 @@ def extract_text_by_toc_list(pdf_path, op):
     return chapter_dict
      
 
-def get_toc_from_gemini(reader):
+def get_toc_from_gemini(reader, file_path):
     d2=dict()
     for i in range(0,10):
         page=reader.pages[i]
         text=page.extract_text()
         d2[i]=text
     llm_output=contents(d2)
-    d1=extract_text_by_toc_list(FILE_Name, llm_output)
+    d1=extract_text_by_toc_list(file_path, llm_output)
     return(d1)
 
 
-def add_dict_to_chromadb(chapter_dict, persist_dir="./chroma_db"):
+def add_dict_to_chromadb(chapter_dict, persist_dir="E:\\P2\\Python\\RAG_Model\\chroma_db"):
     """
     Takes a dictionary of {title: content}, chunks the text,
     tags each chunk with its title metadata, and saves it to ChromaDB.
     """
+    client = chromadb.PersistentClient(path=persist_dir)
+    
+    try:
+        client.delete_collection("pdf_topics")
+        print("Existing collection 'pdf_topics' deleted.")
+    except Exception:
+        pass  # it didn't exist yet
+
+    collection = client.get_or_create_collection("pdf_topics")
+
     # 1. Initialize local embeddings
     embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
@@ -158,7 +168,7 @@ if __name__ == "__main__":
         try:
             reader = PdfReader(buffer)
             print(f"Total pages: {len(reader.pages)}")
-            d1=get_toc_from_gemini(reader)
+            d1=get_toc_from_gemini(reader, FILE_Name)
         except Exception as e:
             print(f"Error occurred while reading the PDF: {e}")
             exit(1)
@@ -169,6 +179,8 @@ if __name__ == "__main__":
 
    
     
+
+    print("ChromaDB path:", os.path.abspath("./chroma_db"))
 
     
 
