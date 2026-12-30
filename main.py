@@ -108,7 +108,7 @@ def add_dict_to_chromadb(chapter_dict, persist_dir="E:\\P2\\Python\\RAG_Model\\c
 
     collection = client.get_or_create_collection("pdf_topics")
 
-    # 1. Initialize local embeddings
+    # 1. Initialize local embeddings 
     embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
     # 2. Configure chunker for long sections
