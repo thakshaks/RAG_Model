@@ -14,4 +14,5 @@ API endpoint:
 Containerization:
 Dockerfile to build images can be found in the same folder
 
-Document can e found here:
+Document can be found here:
+https://github.com/thakshaks/RAG_Model/blob/main/Report.docx
